@@ -66,25 +66,28 @@
   }
 
   // Formspree Ajax — Vanilla JS guide: initForm with data-fs-* attributes.
-  // Loaded only on the contact page (script tag present there).
+  // v3: the Formspree script tag is on the contact page AND the homepage
+  // (inline quote-request card). Init every [data-fs-form] on the page.
   function initFormspree() {
     if (!window.formspree || !window.formspree.initForm) return;
-    var form = document.querySelector("[data-fs-form]");
-    if (!form) return;
-    window.formspree.initForm(form, {
-      success: function () {
-        var ok = form.querySelector("[data-fs-success]");
-        var err = form.querySelector("[data-fs-error]");
-        if (err) err.hidden = true;
-        if (ok) ok.hidden = false;
-        form.querySelectorAll(".form-grid, .form-note, [data-fs-submit-btn]").forEach(function (el) {
-          el.hidden = true;
-        });
-      },
-      error: function () {
-        var err = form.querySelector("[data-fs-error]");
-        if (err) err.hidden = false;
-      }
+    document.querySelectorAll("[data-fs-form]").forEach(function (form) {
+      if (form.dataset.fsInit) return;
+      form.dataset.fsInit = "1";
+      window.formspree.initForm(form, {
+        success: function () {
+          var ok = form.querySelector("[data-fs-success]");
+          var err = form.querySelector("[data-fs-error]");
+          if (err) err.hidden = true;
+          if (ok) ok.hidden = false;
+          form.querySelectorAll(".form-grid, .form-note, [data-fs-submit-btn]").forEach(function (el) {
+            el.hidden = true;
+          });
+        },
+        error: function () {
+          var err = form.querySelector("[data-fs-error]");
+          if (err) err.hidden = false;
+        }
+      });
     });
   }
   if (document.readyState === "loading") {
