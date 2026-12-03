@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Windy City Tree Service logo mark">
+  <rect width="64" height="64" rx="13" fill="#173D2B"/>
+  <circle cx="23" cy="24" r="12.5" fill="#F7F6F1"/>
+  <circle cx="41" cy="24" r="12.5" fill="#F7F6F1"/>
+  <circle cx="32" cy="14" r="13" fill="#F7F6F1"/>
+  <path d="M29 34h6l2.5 15h-11l2.5-15z" fill="#C69A4A"/>
+  <path d="M16 55c5-2.6 10-2.6 15 0s10 2.6 15 0" fill="none" stroke="#C69A4A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M21 59.5c3.5-1.8 7-1.8 10.5 0s7 1.8 10.5 0" fill="none" stroke="#A8C9AE" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M52 7l1.3 3.4 3.4 1.3-3.4 1.3L52 16.4l-1.3-3.4-3.4-1.3 3.4-1.3L52 7z" fill="#C69A4A"/>
+</svg>

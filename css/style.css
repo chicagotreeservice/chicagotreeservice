@@ -1,0 +1,533 @@
+/* Windy City Tree Service — v3 redesign.
+   Gateway design system, mapped to the Windy City palette:
+   primary #173D2B (was Gateway #0B4F8C), secondary muted green #78917A
+   (was #1E88E5), accent gold #C69A4A (was orange #F97316 / desert #D9A441),
+   background warm off-white #F7F6F1, charcoal #202923, light tint pale
+   green #E7EFE8 (was light-blue #DFF3FF).
+   System fonts only, no external downloads, self-contained for Cloudflare Pages.
+   Contrast: white on #173D2B = 8.9:1; #202923 on #F7F6F1 = 14.6:1;
+   #173D2B on #F7F6F1 = 9.4:1; charcoal on gold #C69A4A = 7.9:1.
+   v7: --accent-dark darkened #9A7430 -> #7A5A1F (was 4.27:1 on white,
+   now 6.34:1); dark-mode text overrides added for every --primary /
+   --accent-dark text use that had none (see "v7 — contrast fixes" at
+   the end of this file). */
+:root{
+  --primary:#173D2B; --secondary:#78917A; --accent:#C69A4A; --accent-dark:#7A5A1F;
+  --desert:#C69A4A; --light-tint:#E7EFE8; --dark:#202923; --muted:#4E5A52;
+  --bg:#F7F6F1; --white:#FFFFFF; --surface:#FFFFFF; --border:#DDE2DA;
+  --green:#173D2B; --green-deep:#10241B; --green-soft:#E4EBE3; --green-mid:#2A5A40;
+  --charcoal:#202923; --paper:#F7F6F1; --sage:#78917A;
+  --gold:#C69A4A; --gold-dark:#7A5A1F; --gold-soft:#F6ECD9;
+  --ink:#202923; --line:#DDE2DA; --red:#A4262C;
+  --radius:14px; --radius-sm:10px;
+  --shadow-sm:0 2px 8px rgba(23,61,43,.08); --shadow-md:0 8px 24px rgba(23,61,43,.12);
+  --shadow:0 2px 12px rgba(23,61,43,.10); --shadow-lg:0 14px 34px rgba(23,61,43,.16);
+  --container:1180px;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-head:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16211B; --surface:#1E2E26; --white:#1E2E26; --dark:#E8EFEA; --muted:#B7C4B8;
+    --light-tint:#22382C; --border:#2E4234; --paper:#16211B; --ink:#E8EFEA;
+    --green-soft:#22382C; --gold-soft:#3A2F1A;
+    --shadow-sm:0 2px 8px rgba(0,0,0,.35); --shadow-md:0 8px 24px rgba(0,0,0,.45);
+    --shadow:0 2px 12px rgba(0,0,0,.35); --shadow-lg:0 14px 34px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);font-size:1.0625rem;line-height:1.65;color:var(--dark);background:var(--bg);padding-bottom:4.4rem}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--primary);text-decoration:none}
+@media (prefers-color-scheme: dark){ a{color:#A8C9AE} }
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--font-head);color:var(--primary);line-height:1.2;margin-top:0}
+@media (prefers-color-scheme: dark){ h1,h2,h3,h4{color:#C9DCCB} }
+h1{font-size:clamp(1.9rem,4vw,2.9rem)}
+h2{font-size:clamp(1.45rem,2.8vw,2.05rem);margin-bottom:.6em}
+h2::before{content:"";display:block;width:2.6rem;height:4px;background:var(--gold);border-radius:2px;margin-bottom:.55rem}
+h3{font-size:1.18rem;color:var(--dark)}
+p{margin:.75em 0}
+ul,ol{padding-left:1.35em}
+li{margin:.38em 0}
+section{padding:60px 0}
+.wrap{max-width:var(--container);margin:0 auto;padding:0 24px}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--primary);color:#fff;padding:.65rem 1rem;z-index:100;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;color:#fff}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+/* Eyebrow / kicker */
+.eyebrow{font-size:.82rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-dark);margin:0 0 .5rem}
+/* Header */
+.topbar{background:var(--charcoal);color:#EDEFEA;font-size:.9rem}
+.topbar-inner{display:flex;justify-content:space-between;align-items:center;gap:.5rem 1rem;padding:.42rem 24px;flex-wrap:wrap}
+.topbar a{color:#fff;font-weight:700;text-decoration:none}
+.topbar-phone{white-space:nowrap}
+.topbar a:hover{text-decoration:underline}
+.site-header{position:sticky;top:0;z-index:60;background:var(--surface);box-shadow:var(--shadow-sm)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;flex-wrap:wrap;max-width:var(--container);margin:0 auto}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;flex-shrink:0;min-width:0}
+.brand:hover{text-decoration:none}
+.brand-mark{height:46px;width:46px;flex-shrink:0;border-radius:11px}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.brand-name{display:block;font-family:var(--font-head);font-weight:700;font-size:1.35rem;color:var(--primary);white-space:nowrap}
+.brand-sub{display:block;font-size:.68rem;font-weight:700;letter-spacing:.22em;color:var(--green-mid);white-space:nowrap}
+@media (prefers-color-scheme: dark){ .brand-name{color:#F7F6F1} .brand-sub{color:#A8C9AE} }
+@media (max-width:760px){
+  .brand-mark{height:42px;width:42px}
+  .brand-name{font-size:1.18rem}
+  .brand-sub{font-size:.6rem;letter-spacing:.16em}
+}
+.nav-toggle{display:inline-block;background:none;border:none;font-size:1.6rem;color:var(--primary);cursor:pointer;padding:6px 10px}
+.main-nav{display:none;width:100%}
+.main-nav.open{display:block}
+.main-nav ul{list-style:none;margin:0;padding:0}
+.main-nav>ul>li{border-top:1px solid var(--border);margin:0}
+.main-nav a,.nav-sub-toggle{display:block;padding:11px 2px;text-decoration:none;color:var(--dark);font-weight:600;background:none;border:0;width:100%;text-align:left;font-size:.95rem;cursor:pointer}
+.main-nav a:hover,.nav-sub-toggle:hover{color:var(--green-mid)}
+.main-nav a[aria-current="page"]{color:var(--primary);border-bottom:3px solid var(--gold)}
+/* Services dropdown — mobile/tablet: nested list with a gold guide border
+   and consistent left padding, so link text never touches a border. */
+.subnav{display:none;padding:.25rem 0 .25rem 1rem;border-left:3px solid var(--gold);margin:.25rem 0 .25rem .25rem}
+.subnav li{margin:0;border:0}
+.subnav a{padding:11px 12px}
+.has-sub.open .subnav{display:block}
+.has-sub.open .nav-sub-toggle::after{content:" ▴"}
+.nav-sub-toggle::after{content:" ▾";color:var(--green-mid)}
+.nav-cta{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0;align-items:center}
+.nav-cta .btn{padding:11px 20px;min-height:44px}
+/* Buttons — pill, 48px, hover lift */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:999px;font-weight:700;font-size:1rem;cursor:pointer;border:none;min-height:48px;transition:transform .15s ease,box-shadow .15s ease;font-family:inherit;text-decoration:none;line-height:1.3}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);text-decoration:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--green-deep);color:#fff}
+.btn-gold,.btn-accent{background:var(--accent);color:var(--charcoal)}
+.btn-gold:hover,.btn-accent:hover{background:#B8893D;color:var(--charcoal)}
+.btn-emergency{background:var(--red);color:#fff;padding:11px 20px;font-size:.92rem;min-height:44px}
+.btn-emergency:hover{background:#8C1D22;color:#fff}
+.btn-outline{border:2px solid var(--primary);color:var(--primary);background:transparent}
+.btn-outline:hover{background:var(--light-tint);color:var(--primary)}
+.btn-light{background:#fff;color:var(--primary)}
+.btn-light:hover{background:var(--gold-soft)}
+.btn-outline-light{border:2px solid #fff;color:#fff;background:transparent}
+.btn-outline-light:hover{background:rgba(255,255,255,.15);color:#fff}
+/* Hero — homepage, two-column Gateway hero */
+.hero{position:relative;background:var(--green-deep);color:#fff;overflow:hidden;padding:0}
+.hero-media{position:absolute;inset:0}
+.hero-media img{width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(16,36,27,.94) 0%,rgba(16,36,27,.86) 52%,rgba(16,36,27,.45) 100%)}
+.hero-content{position:relative;z-index:2;padding:72px 24px 64px;max-width:var(--container);margin:0 auto}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:start}
+.hero-content .eyebrow{color:var(--gold)}
+.hero h1{color:#fff;margin:.1em 0 .4em}
+.hero .lead{font-size:1.13rem;max-width:640px;margin:16px 0 26px;color:#EAF4FD}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:8px 15px;border-radius:999px;font-size:.84rem;font-weight:600}
+.hero-facts{list-style:none;margin:0;padding:1rem 0 0;border-top:1px solid rgba(255,255,255,.28);display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;color:#EDEFEA;font-size:.98rem}
+.hero-facts li{margin:0}
+.hero-facts strong{color:#fff}
+/* Quick-answer box */
+.quick-answer{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--desert);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow-sm);margin:34px 0 0}
+.quick-answer .qa-label{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-dark);margin-bottom:6px}
+.quick-answer p{margin:0;font-size:1.05rem}
+/* Hero / inline form card */
+.form-card{background:var(--surface);color:var(--dark);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-md)}
+.form-card h3{margin-bottom:4px;color:var(--primary)}
+.form-card .form-sub{font-size:.9rem;color:var(--muted);margin:0 0 16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;font-size:.9rem;margin-bottom:5px}
+.field .req{color:var(--accent-dark)}
+.field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:9px;font:inherit;font-size:.95rem;background:var(--surface);color:var(--dark)}
+.field textarea{min-height:96px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--secondary);border-color:var(--secondary)}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:1}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.submit-btn{width:100%}
+.form-msg{padding:14px 16px;border-radius:10px;font-weight:600;font-size:.93rem;margin-top:16px;display:none}
+.form-msg.success{display:block;background:#DCFCE7;color:#166534;border:1px solid #86EFAC}
+.form-msg.error{display:block;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
+.form-note{font-size:.82rem;color:var(--muted);margin-top:12px;text-align:center}
+form{margin:1rem 0}
+.form-grid{display:grid;gap:1rem}
+.form-success,.form-error{border-radius:var(--radius);padding:1rem 1.2rem;margin:1rem 0}
+.form-success{background:#DCFCE7;border:1px solid #86EFAC;color:#166534}
+.form-error{background:#FEE2E2;border:1px solid #FCA5A5;color:#991B1B}
+/* Page hero — subpages: gradient over photo, breadcrumb above H1 */
+.page-hero{position:relative;color:#fff;padding:56px 0 48px;overflow:hidden}
+.page-hero-media{position:absolute;inset:0}
+.page-hero-media img{width:100%;height:100%;object-fit:cover}
+.page-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(16,36,27,.93),rgba(23,61,43,.87))}
+.page-hero-content{position:relative;z-index:2}
+.page-hero h1{color:#fff;max-width:900px;margin-bottom:.3em}
+.page-hero h1::before{display:none}
+.page-hero p{max-width:760px;color:#EAF4FD;font-size:1.06rem}
+.page-hero .lead{color:#EAF4FD}
+.page-hero .breadcrumbs{color:#BFDDF7}
+.page-hero .breadcrumbs a{color:#fff;font-weight:600}
+.page-hero .breadcrumbs li+li::before{color:rgba(255,255,255,.7)}
+/* Article / page */
+.article{padding:60px 24px}
+.page-head h1{margin-bottom:.2em}
+.lead{font-size:1.2rem;line-height:1.6;color:var(--dark)}
+.breadcrumbs{font-size:.86rem;margin-bottom:16px;color:var(--muted)}
+.breadcrumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0}
+.breadcrumbs li+li::before{content:"›";margin-right:.4rem;color:var(--muted)}
+.breadcrumbs a{color:var(--muted)}
+/* Figures */
+.article figure:not(.page-hero){margin:30px 0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+.article figure:not(.page-hero) img{aspect-ratio:3/2;object-fit:cover;width:100%}
+.article figure:not(.page-hero) figcaption{font-size:.85rem;color:var(--muted);padding:10px 16px;background:var(--surface)}
+.photo-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:30px 0}
+.photo-row figure{margin:0}
+/* Callout — v5: the quick-check box inside tree-rules was cut off at the
+   bottom in the screenshot. Give it room and make sure nothing clips it. */
+.callout{background:var(--light-tint);border-left:5px solid var(--gold);border-radius:0 var(--radius) var(--radius) 0;padding:1.1rem 1.3rem;margin:1.6rem 0;overflow:visible}
+.callout.quick-check{padding:1.4rem 1.5rem;overflow:visible}
+.callout.quick-check ol{margin-bottom:0}
+.callout.quick-check li:last-child{margin-bottom:0}
+.callout p{margin:.3em 0}
+/* FAQ — Gateway accordion look, details markup kept */
+details.faq{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;padding:0 20px;box-shadow:none}
+details.faq summary{cursor:pointer;font-weight:700;font-size:1rem;color:var(--dark);padding:18px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--light-tint);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;transition:transform .15s ease,background .15s ease}
+details.faq[open] summary::after{transform:rotate(45deg);background:var(--accent);color:#fff}
+details.faq p{margin:0 0 18px;color:var(--muted);font-size:.96rem}
+/* Emergency section — v5: give the tinted band a clear top/bottom boundary
+   so it never reads as an unbounded colour block. */
+.emergency{background:var(--light-tint);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.emergency-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:28px}
+.emergency-item{background:var(--surface);padding:22px;border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.emergency-item h3{margin-bottom:6px;font-size:1.04rem}
+.emergency-item p{margin:0;font-size:.93rem;color:var(--muted)}
+.callout-band{margin-top:26px;background:var(--accent);color:var(--charcoal);padding:18px 24px;border-radius:var(--radius);font-weight:700;text-align:center;font-size:1.05rem}
+.callout-band a{color:var(--charcoal);text-decoration:underline}
+.callout-band p{margin:0}
+/* Cards — 3-column, top border in secondary */
+.cards-6{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.card{background:var(--surface);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm);border-top:4px solid var(--secondary)}
+.card h3{font-size:1.05rem;margin-bottom:8px}
+.card p{margin:0;font-size:.94rem;color:var(--muted)}
+/* Service cards with images — Gateway service-link accent, 3:2 images */
+.services-grid{padding:60px 24px}
+.services-grid h2{margin-top:.4em}
+.cards{display:grid;gap:22px;margin-top:28px}
+.card.service-card{padding:0;overflow:hidden;display:flex;flex-direction:column;border-top:none;border-left:4px solid var(--desert)}
+.card.service-card:hover{border-left-color:var(--accent)}
+.card-media{aspect-ratio:3/2;overflow:hidden;background:var(--light-tint)}
+.card-media img{width:100%;height:100%;object-fit:cover}
+.card-body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-body h3{margin:0;font-size:1.08rem}
+.card-body h3 a{text-decoration:none;color:var(--primary)}
+.card-body h3 a:hover{text-decoration:underline}
+.card-body p{margin:0;color:var(--muted);font-size:.93rem;flex:1}
+.card-link{font-weight:700;font-size:.92rem;color:var(--accent-dark);text-decoration:none}
+.card-link:hover{text-decoration:underline}
+/* Service-link cards (text) */
+.service-link{display:block;background:var(--surface);border-radius:10px;padding:15px 18px;font-weight:600;font-size:.93rem;box-shadow:var(--shadow-sm);border-left:4px solid var(--desert);color:var(--dark)}
+.service-link small{display:block;font-weight:400;color:var(--muted);font-size:.83rem;margin-top:3px}
+.service-link:hover{border-left-color:var(--accent);color:var(--accent-dark)}
+/* Trust strip */
+.trust-strip{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2rem 0}
+.trust-grid{display:grid;gap:1rem}
+.trust-item{border-left:4px solid var(--gold);padding:.2rem 0 .2rem 1rem}
+.trust-item strong{display:block;font-family:var(--font-head);font-size:1.12rem;color:var(--primary)}
+.trust-item p{margin:.25rem 0 0;color:var(--muted);font-size:.98rem}
+/* Eight reasons — numbered cards */
+.reasons-intro{max-width:760px;color:var(--muted);font-size:1.05rem}
+.reasons-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.reason-card{position:relative}
+.reason-num{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--primary);color:#fff;font-weight:700;font-size:1rem;margin-bottom:12px}
+.reason-card h3{margin-bottom:8px}
+.reason-card p{margin:0;font-size:.94rem;color:var(--muted)}
+/* Chicago tree rules — v5: a real card, not a bare coloured slab.
+   In v4 this section had background:var(--surface) and no padding at all,
+   so the text sat flush against the edge of the coloured surface — the
+   "colliding with colour boundaries" the screenshot showed. */
+.tree-rules{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin:34px 0;box-shadow:var(--shadow-sm)}
+.tree-rules-intro{max-width:760px;color:var(--dark);font-size:1.05rem}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:24px}
+.rules-grid h3{margin-bottom:8px}
+.rules-grid p{margin:.4em 0;color:var(--dark);font-size:.97rem}
+.rules-problems{margin-top:28px}
+.rules-problems h3{margin-bottom:6px}
+.quick-check{margin-top:28px}
+.quick-check ol{margin:.6em 0 0;padding-left:1.4em}
+.quick-check li{margin:.45em 0;font-size:.97rem}
+.quick-check li strong{color:var(--dark)}
+.rules-note{margin-top:24px;color:var(--dark);font-size:.95rem}
+.rules-note a{font-weight:700}
+/* Related services — pill links */
+.related{padding:1.4rem 24px 2.2rem}
+.related h2{margin-top:0}
+.related-list{list-style:none;display:flex;flex-wrap:wrap;gap:.55rem;padding:0;margin:0}
+.related-list a{display:inline-block;padding:.5rem 1rem;border:1.5px solid var(--primary);border-radius:999px;text-decoration:none;font-weight:650;color:var(--primary);background:var(--surface)}
+.related-list a:hover{background:var(--primary);color:#fff}
+/* Hub list as service-link cards */
+.hub-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px;margin-top:28px}
+.hub-list li{margin:0;background:var(--surface);border-radius:10px;box-shadow:var(--shadow-sm);border-left:4px solid var(--desert);overflow:hidden}
+.hub-list li:hover{border-left-color:var(--accent)}
+.hub-list a{display:block;padding:15px 18px;font-weight:600;font-size:.93rem;text-decoration:none;color:var(--dark)}
+.hub-list a:hover{color:var(--accent-dark)}
+/* Steps — numbered circles */
+.steps{counter-reset:step;list-style:none;padding-left:0}
+.step,.steps li{position:relative;padding-left:56px;margin-bottom:26px}
+.step::before,.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.step h3,.steps li strong:first-child{margin-bottom:5px}
+.steps li p{margin:0;color:var(--muted)}
+/* Check list */
+.check-list{list-style:none;padding:0;margin:10px 0 0}
+.check-list li{padding:7px 0 7px 30px;position:relative;font-size:.96rem}
+.check-list li::before{content:"✓";position:absolute;left:0;top:7px;width:21px;height:21px;border-radius:50%;background:var(--light-tint);color:var(--primary);font-weight:800;font-size:.75rem;display:flex;align-items:center;justify-content:center}
+/* Info box / two-column (cost page) */
+.info-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin:20px 0}
+.info-box h3{margin-bottom:8px}
+.info-box ul{margin:8px 0 0;padding-left:20px}
+.info-box li{margin-bottom:6px;font-size:.95rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:24px}
+/* Area chips */
+.area-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;list-style:none;padding-left:0}
+.area-chips li{background:var(--surface);border:1.5px solid var(--border);border-radius:999px;padding:0;font-weight:600;font-size:.92rem;color:var(--primary);min-height:40px;display:inline-flex;align-items:center;margin:0;overflow:hidden}
+.area-chips li a{display:inline-flex;align-items:center;padding:10px 18px;border-radius:999px;text-decoration:none;color:var(--primary);min-height:40px}
+.area-chips li a:hover{border-color:var(--accent);color:var(--accent-dark);text-decoration:none}
+.area-chips li:hover{border-color:var(--accent);color:var(--accent-dark)}
+.zip-line{margin-top:16px;color:var(--muted);font-size:.92rem}
+/* Detail layout + sticky side card */
+.detail-grid{display:grid;grid-template-columns:1.6fr .9fr;gap:36px;align-items:start}
+.detail-main{min-width:0}
+.side-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm);position:sticky;top:96px}
+.side-card h3{margin-bottom:10px}
+.side-card ul{margin:0;padding-left:18px}
+.side-card li{margin-bottom:7px;font-size:.94rem}
+.side-card .btn{display:flex;width:100%;margin:.4rem 0}
+.side-card p{font-size:.95rem;color:var(--muted)}
+/* Blog / guide cards */
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.blog-card{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+.blog-card img{width:100%;height:190px;object-fit:cover}
+.blog-card .bc-body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:8px;flex:1}
+.blog-card h3{margin:0;font-size:1.08rem}
+.blog-card p{margin:0;color:var(--muted);font-size:.93rem;flex:1}
+.blog-card .read{font-weight:700;font-size:.92rem}
+/* CTA band — gradient */
+.cta-band{background:linear-gradient(120deg,var(--primary),var(--green-mid));color:#fff;padding:2.6rem 0;margin-top:.5rem;position:relative}
+.cta-band::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--gold)}
+.cta-band h2{color:#fff;border:0;margin-top:0}
+.cta-band h2::before{display:none}
+.cta-band a:not(.btn){color:#fff}
+/* v8: the white "Request a quote" button in this band was invisible — the
+   rule above (.cta-band a, specificity 0,1,1) beat .btn-light (0,1,0), so
+   the button got white text on its white background. It only showed on
+   hover, when the background turned dark. Exclude buttons from the white
+   link colour and pin the light button's text to dark green in both
+   themes (white bg + #173D2B = 12.08:1). */
+.cta-band .btn-light{color:#173D2B}
+.cta-band .btn-light:hover{color:#173D2B}
+.cta-band p{color:#EAF4FD;max-width:640px}
+.cta-band .btn{margin:.3rem .45rem .3rem 0}
+.cta-emergency{background:var(--red)}
+/* Footer */
+.site-footer{background:var(--charcoal);color:#D8E2D8;margin-top:0;padding:56px 0 90px}
+.site-footer a{color:#D8E2D8;font-size:.93rem}
+.site-footer a:hover{color:#fff}
+.footer-grid{display:grid;gap:34px;padding:0 24px}
+.footer-logo{height:46px;width:auto;margin-bottom:.6rem}
+.footer-brand{font-family:var(--font-head);font-size:1.25rem;font-weight:700;color:#fff;margin:0 0 .5rem}
+.footer-h{font-weight:750;color:#fff;margin:0 0 .45rem;letter-spacing:.04em;text-transform:uppercase;font-size:.88rem}
+.site-footer ul{list-style:none;padding:0;margin:0}
+.site-footer li{margin:.32rem 0}
+.footer-base{border-top:1px solid rgba(255,255,255,.18);margin-top:36px;padding-top:20px;font-size:.86rem;display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between;color:#B9CDBB}
+/* Mobile sticky CTA + back to top */
+.mobile-cta,.sticky-call{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--surface);box-shadow:0 -4px 18px rgba(0,0,0,.18);padding:10px 14px calc(10px + env(safe-area-inset-bottom));gap:.5rem}
+.mobile-cta .btn,.sticky-call a{flex:1;text-align:center;padding:13px;border-radius:999px;font-weight:800;min-height:48px;display:flex;align-items:center;justify-content:center}
+.to-top{position:fixed;right:1rem;bottom:5.2rem;background:var(--primary);color:#fff;border:0;border-radius:50%;width:3rem;height:3rem;font-size:1.3rem;cursor:pointer;box-shadow:var(--shadow);z-index:60}
+/* Responsive — Gateway breakpoints 1020px and 760px */
+@media (min-width:760px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .trust-grid{grid-template-columns:repeat(2,1fr)}
+  .blog-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .field-wide{grid-column:1/-1}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  body{padding-bottom:0}
+  .mobile-cta,.sticky-call{display:none}
+  .to-top{bottom:1.5rem}
+}
+@media (min-width:1020px){
+  .nav-toggle{display:none}
+  /* v5: the header used to be flex-wrap:nowrap here, so at 1020-1280px the
+     brand + nav + two CTA buttons (about 1190px) overflowed the 1180px
+     container and the Call / 24/7 Emergency buttons clipped at the right
+     edge — as in the screenshot. Let the header wrap cleanly instead. */
+  .header-inner{flex-wrap:wrap;padding:12px 24px;row-gap:10px}
+  .main-nav{display:flex !important;width:auto;flex:1 1 auto;min-width:0;align-items:center;gap:16px;justify-content:flex-end}
+  .main-nav>ul{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .main-nav>ul>li{border:0}
+  .main-nav a,.nav-sub-toggle{padding:8px 2px}
+  .nav-cta{margin:0;white-space:nowrap;flex-shrink:0}
+  .btn-emergency{padding:11px 20px}
+  .has-sub{position:relative}
+  /* v6 dropdown fix: the old menu used left:-1rem (its left border sat 1rem
+     left of the Services button), padding .55rem 1.1rem on the list but
+     .45rem 0 on the links, and width:100% block links, so text sat
+     unevenly against the border and the hover area crossed the rounded
+     corners. Now the menu aligns its left border with the Services button,
+     links get even padding on all sides, and the hover background stays
+     inside the rounded border. */
+  .subnav{position:absolute;top:100%;left:0;min-width:19.5rem;max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-md);padding:.5rem;display:none;z-index:70;border-left:1px solid var(--border)}
+  .has-sub.open .subnav,.has-sub:hover .subnav,.has-sub:focus-within .subnav{display:block}
+  .subnav li{margin:0;border:0}
+  .subnav a{display:block;width:auto;padding:.65rem 1rem;margin:0;border-radius:8px;white-space:nowrap}
+  .subnav a:hover,.subnav a:focus-visible{background:var(--light-tint);color:var(--primary);text-decoration:none}
+  .subnav a[aria-current="page"]{border-bottom:0;background:var(--light-tint);color:var(--primary)}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .trust-grid{grid-template-columns:repeat(4,1fr)}
+  .footer-grid{grid-template-columns:1.3fr 1fr 1fr 1fr}
+  .article{padding-top:60px}
+}
+/* v5: at 1020-1279px the full nav + two CTA buttons still do not fit on one
+   line, so compact the nav and buttons; from 1280px there is room again
+   and the header goes back to a single line. */
+@media (min-width:1020px) and (max-width:1279px){
+  .main-nav{gap:12px}
+  .main-nav>ul{gap:12px}
+  .nav-cta{gap:.4rem}
+  .nav-cta .btn{padding:10px 16px;font-size:.9rem}
+  .btn-emergency{padding:10px 16px;font-size:.88rem}
+}
+@media (min-width:1280px){
+  .header-inner{flex-wrap:nowrap}
+}
+@media (min-width:761px) and (max-width:1019px){
+  /* v6: between 761px and 1019px the open nav had no background or padding
+     of its own, so the menu (including the Services dropdown) rendered
+     straight over the hero image. Give it a solid surface like mobile. */
+  .main-nav.open{display:block;background:var(--surface);box-shadow:var(--shadow-md);padding:10px 24px 18px;border-radius:0 0 var(--radius) var(--radius)}
+}
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr}
+  .cards-6,.emergency-grid,.reasons-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .side-card{position:static}
+  .blog-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:760px){
+  section{padding:44px 0}
+  .main-nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--surface);box-shadow:var(--shadow-md);padding:10px 24px 18px;width:100%}
+  .main-nav.open{display:block}
+  .main-nav>ul{flex-direction:column;gap:2px}
+  .main-nav a,.nav-sub-toggle{display:block;padding:11px 4px}
+  .nav-toggle{display:block}
+  .header-call{display:none}
+  .nav-cta .btn-primary{display:none}
+  .cards-6,.emergency-grid,.reasons-grid,.two-col,.rules-grid,.photo-row,.form-row{grid-template-columns:1fr}
+  .blog-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .mobile-cta,.sticky-call{display:flex}
+  body{padding-bottom:64px}
+  .hero{padding:0}
+  .hero-content{padding:52px 24px 48px}
+  .page-hero{padding:44px 0 40px}
+}
+/* v5 — dark-mode contrast fixes.
+   Audit findings: several places put the dark primary green (#173D2B) on a
+   dark surface in dark mode, so the text or icon was invisible — exactly
+   like the check-list in the screenshot, where a dark-green ✓ sat on a
+   dark-green circle. Every rule below swaps in a light or gold colour
+   in dark mode only; light mode is unchanged. */
+@media (prefers-color-scheme: dark){
+  .check-list li::before{background:var(--gold);color:var(--charcoal)}
+  details.faq summary::after{background:var(--gold);color:var(--charcoal)}
+  details.faq[open] summary::after{background:var(--gold);color:var(--charcoal)}
+  .area-chips li{color:#C9DCCB}
+  .card-body h3 a{color:#C9DCCB}
+  .related-list a{color:#C9DCCB}
+  .trust-item strong{color:#C9DCCB}
+  .form-card h3{color:#C9DCCB}
+  .btn-outline{border-color:#C9DCCB;color:#E8EFEA}
+  .btn-outline:hover{color:#E8EFEA}
+  .eyebrow{color:var(--gold)}
+  .quick-answer .qa-label{color:var(--gold)}
+  .card-link{color:var(--gold)}
+  .service-link:hover{color:var(--gold)}
+  .hub-list a:hover{color:var(--gold)}
+  .area-chips li:hover{color:var(--gold)}
+}
+/* v5 — tree-rules card padding on small screens (28px desktop, 22px mobile) */
+@media (max-width:760px){
+  .tree-rules{padding:22px}
+  .tree-rules .callout.quick-check{padding:1.2rem}
+}
+/* v5 — animations, consent checkbox, form thank-you panel */
+@keyframes hero-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fade-up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse-gold{0%,100%{box-shadow:0 0 0 0 rgba(198,154,74,.45)}50%{box-shadow:0 0 0 12px rgba(198,154,74,0)}}
+.hero-content{animation:hero-in .7s ease both}
+.hero .form-card{animation:hero-in .7s .15s ease both}
+/* Reveal on scroll — the .reveal class is added by JS only, so with JS off
+   (or if the observer never fires) content is visible by default. */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.is-visible{opacity:1;transform:none}
+.btn-pulse{animation:pulse-gold 2.4s ease-in-out infinite}
+.btn-pulse:hover,.btn-pulse:focus-visible{animation-play-state:paused}
+.callout-band{animation:pulse-gold 2.4s ease-in-out infinite}
+.callout-band:hover{animation-play-state:paused}
+/* Consent checkbox — Gateway-style: 20px box, label beside it */
+.checkbox-field{display:flex;gap:10px;align-items:flex-start;margin:6px 0 16px;font-size:.9rem}
+.checkbox-field input{width:20px;height:20px;margin-top:3px;flex-shrink:0;accent-color:var(--primary);cursor:pointer}
+.checkbox-field label{font-weight:400;cursor:pointer;line-height:1.5}
+.checkbox-field.invalid label{color:#B42318}
+.checkbox-field.invalid input{outline:2px solid #DC2626;outline-offset:1px}
+@media (prefers-color-scheme: dark){ .checkbox-field.invalid label{color:#FCA5A5} }
+/* Thank-you / error panels — shown BELOW the form, never inside it */
+.form-thanks{margin-top:16px;padding:18px 20px;border-radius:var(--radius);background:#DCFCE7;border:1px solid #86EFAC;color:#166534;font-size:.97rem}
+.form-thanks p{margin:0}
+.form-thanks a{color:#166534;font-weight:700}
+.form-error-box{margin-top:16px;padding:14px 16px;border-radius:10px;background:#FEE2E2;border:1px solid #FCA5A5;color:#991B1B;font-weight:600;font-size:.93rem}
+@media (prefers-color-scheme: dark){
+  .form-thanks{background:#14532D;border-color:#2A7A44;color:#D1FAE5}
+  .form-thanks a{color:#D1FAE5}
+  .form-error-box{background:#3A1D1D;border-color:#7A2E2E;color:#FECACA}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.card{transition:none}
+  .hero-content,.hero .form-card,.btn-pulse,.callout-band{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+/* v7 — contrast fixes (systematic audit, 2026-12-03).
+   Root cause of the screenshot: several rules use the dark primary green
+   (#173D2B) or dark gold (#9A7430) as TEXT, and the dark-mode overrides
+   only ever touched the parent element, not the nested link/button/icon —
+   e.g. the dark rule set .area-chips li to #C9DCCB but the <a> inside it
+   kept color:var(--primary), 1.18:1 on the dark surface. --primary must
+   stay dark green because it is also a button BACKGROUND (white text on
+   it is 12.08:1), so dark mode needs explicit light text colours here,
+   not a redefined --primary. Every rule below was measured with a WCAG
+   contrast script (see reports/redesign-v7-contrast-cleanup.md); light
+   mode is unchanged except --accent-dark, which was darkened in :root
+   (#9A7430 -> #7A5A1F: 4.27:1 -> 6.34:1 on white) so the eyebrow, quick-
+   answer label, required-field asterisk, card links and chip hovers pass
+   in light mode too. */
+@media (prefers-color-scheme: dark){
+  /* Hamburger icon: was var(--primary) on the dark header surface, 1.18:1 */
+  .nav-toggle{color:#E8EFEA}
+  /* Nav hover / current page: --secondary was 4.16:1, --primary 1.18:1 */
+  .main-nav a:hover,.nav-sub-toggle:hover{color:#A8C9AE}
+  .main-nav a[aria-current="page"]{color:#C9DCCB}
+  .nav-sub-toggle::after{color:#A8C9AE}
+  /* Dropdown hover / current: --primary on the dark tint was 1.04:1 */
+  .subnav a:hover,.subnav a:focus-visible{background:var(--light-tint);color:#C9DCCB}
+  .subnav a[aria-current="page"]{background:var(--light-tint);color:#C9DCCB}
+  /* Light button hover: --primary on dark gold-soft was 1.09:1 */
+  .btn-light:hover{background:var(--gold);color:var(--charcoal)}
+  /* Required-field asterisk: --accent-dark on dark surface was 3.33:1 */
+  .field .req{color:var(--gold)}
+  /* Area chips — the screenshot: link text was --primary, 1.18:1 */
+  .area-chips li a{color:#C9DCCB}
+  .area-chips li a:hover{color:var(--gold)}
+  .area-chips li:hover{color:var(--gold)}
+}
