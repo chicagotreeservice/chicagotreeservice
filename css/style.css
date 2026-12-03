@@ -1,0 +1,145 @@
+/* Windy City Tree Service — mobile-first, lightweight, no frameworks.
+   Palette: deep evergreen #14532d, darker #0f3d21, warm amber accent #b45309,
+   cream paper #faf7f0, ink #1c2420. Contrast-checked: white on #14532d = 7.0:1;
+   #1c2420 on #faf7f0 = 15.9:1; #b45309 on white used only for large text/borders. */
+:root{
+  --green:#14532d; --green-dark:#0f3d21; --green-soft:#e7efe8;
+  --amber:#b45309; --amber-soft:#fdf0dd;
+  --paper:#faf7f0; --surface:#ffffff; --ink:#1c2420; --muted:#4b5563;
+  --line:#d9ddd6; --red:#b91c1c; --radius:12px;
+  --shadow:0 2px 10px rgba(20,40,25,.10);
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font-head:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);font-size:1.0625rem;line-height:1.65;color:var(--ink);background:var(--paper)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--green);text-underline-offset:2px}
+a:hover{color:var(--green-dark)}
+h1,h2,h3{font-family:var(--font-head);line-height:1.2;color:var(--green-dark);margin:1.4em 0 .5em}
+h1{font-size:2rem;margin-top:.2em}
+h2{font-size:1.55rem;border-bottom:2px solid var(--green-soft);padding-bottom:.3em}
+h3{font-size:1.25rem}
+p{margin:.7em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.35em 0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1rem}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--green);color:#fff;padding:.6rem 1rem;z-index:100}
+.skip-link:focus{left:0;color:#fff}
+/* Header */
+.topbar{background:var(--green-dark);color:#e7efe8;font-size:.9rem}
+.topbar-inner{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 1rem}
+.topbar a{color:#fff;font-weight:700}
+.site-header{background:var(--surface);box-shadow:var(--shadow);position:sticky;top:0;z-index:50}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem 1rem}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--green-dark)}
+.brand-mark{font-size:2rem;line-height:1}
+.brand-name{display:block;font-family:var(--font-head);font-weight:700;font-size:1.15rem;line-height:1.15}
+.brand-sub{display:block;font-size:.8rem;color:var(--muted);letter-spacing:.04em}
+.nav-toggle{background:var(--green);color:#fff;border:0;border-radius:8px;padding:.55rem .8rem;font-size:1rem;cursor:pointer}
+.main-nav{display:none;width:100%}
+.main-nav.open{display:block}
+.main-nav ul{list-style:none;margin:0;padding:0}
+.main-nav>ul>li{border-top:1px solid var(--line);margin:0}
+.main-nav a,.nav-sub-toggle{display:block;padding:.7rem .2rem;text-decoration:none;color:var(--ink);font-weight:600;background:none;border:0;width:100%;text-align:left;font-size:1rem;cursor:pointer}
+.main-nav a:hover,.nav-sub-toggle:hover{color:var(--green)}
+.subnav{display:none;padding-left:1rem}
+.has-sub.open .subnav{display:block}
+.has-sub.open .nav-sub-toggle::after{content:" ▴"}
+.nav-sub-toggle::after{content:" ▾";color:var(--muted)}
+.nav-cta{margin:.6rem 0;text-align:center}
+/* Buttons */
+.btn{display:inline-block;padding:.7rem 1.3rem;border-radius:8px;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1rem;line-height:1.3}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green-dark);color:#fff}
+.btn-outline{border-color:var(--green);color:var(--green);background:#fff}
+.btn-outline:hover{background:var(--green-soft);color:var(--green-dark)}
+.btn-light{background:#fff;color:var(--green-dark)}
+.btn-light:hover{background:var(--amber-soft)}
+.btn-outline-light{border-color:#fff;color:#fff}
+.btn-outline-light:hover{background:rgba(255,255,255,.15);color:#fff}
+/* Article */
+.article{padding:1rem 1rem 2rem}
+.page-head h1{margin-bottom:.2em}
+.lead{font-size:1.2rem;line-height:1.6}
+.page-hero{margin:1.2rem 0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.page-hero img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.breadcrumbs{font-size:.9rem;padding-top:.8rem}
+.breadcrumbs ol{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0}
+.breadcrumbs li+li::before{content:"›";margin-right:.4rem;color:var(--muted)}
+.breadcrumbs a{color:var(--muted)}
+/* FAQ accordion */
+details.faq{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin:.7rem 0;padding:.2rem 1rem}
+details.faq summary{cursor:pointer;font-weight:700;color:var(--green-dark);padding:.7rem 0;list-style:none}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:" +";color:var(--amber);font-weight:700}
+details.faq[open ] summary::after{content:" −"}
+details.faq p{margin-top:0}
+/* Service cards (homepage) */
+.services-grid{padding:0 1rem 2rem}
+.cards{display:grid;gap:1rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.2rem;box-shadow:var(--shadow)}
+.card h3{margin-top:0}
+.card h3 a{text-decoration:none;color:var(--green-dark)}
+.card h3 a:hover{text-decoration:underline}
+.card p{margin-bottom:0;color:var(--muted)}
+/* CTA band */
+.cta-band{background:var(--green);color:#fff;padding:2.2rem 0;margin-top:1rem}
+.cta-band h2{color:#fff;border:0;margin-top:0}
+.cta-band a{color:#fff}
+.cta-band .btn{margin:.3rem .4rem .3rem 0}
+.cta-emergency{background:var(--red)}
+/* Form */
+form{margin:1rem 0}
+.form-grid{display:grid;gap:1rem}
+.field label{display:block;font-weight:700;margin-bottom:.3rem}
+.field input,.field select,.field textarea{width:100%;padding:.65rem .8rem;border:2px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:3px solid var(--amber);outline-offset:1px;border-color:var(--green)}
+.form-note{color:var(--muted);font-size:.95rem}
+.form-success,.form-error{border-radius:var(--radius);padding:1rem 1.2rem;margin:1rem 0}
+.form-success{background:var(--green-soft);border:2px solid var(--green)}
+.form-error{background:#fdecec;border:2px solid var(--red)}
+/* Footer */
+.site-footer{background:var(--green-dark);color:#dbe7dc;margin-top:0}
+.site-footer a{color:#fff}
+.footer-grid{display:grid;gap:1.5rem;padding:2rem 1rem 1rem}
+.footer-brand{font-family:var(--font-head);font-size:1.25rem;font-weight:700;color:#fff;margin:0 0 .5rem}
+.footer-h{font-weight:700;color:#fff;margin:0 0 .4rem}
+.site-footer ul{list-style:none;padding:0;margin:0}
+.site-footer li{margin:.3rem 0}
+.footer-base{border-top:1px solid rgba(255,255,255,.2);padding:1rem;font-size:.9rem;color:#bcd0bd}
+/* Mobile sticky CTA + back to top */
+.mobile-cta{position:fixed;left:0;right:0;bottom:0;display:flex;gap:.5rem;padding:.6rem;background:var(--surface);box-shadow:0 -2px 12px rgba(0,0,0,.15);z-index:60}
+.mobile-cta .btn{flex:1;text-align:center}
+body{padding-bottom:4.2rem}
+.to-top{position:fixed;right:1rem;bottom:5rem;background:var(--green);color:#fff;border:0;border-radius:50%;width:3rem;height:3rem;font-size:1.3rem;cursor:pointer;box-shadow:var(--shadow);z-index:60}
+.hub-list{list-style:none;padding:0}
+.hub-list li{margin:.6rem 0;font-size:1.15rem}
+/* Tablet and up */
+@media (min-width:700px){
+  h1{font-size:2.5rem}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .field-wide{grid-column:1/-1}
+  .footer-grid{grid-template-columns:2fr 1fr 1fr 1fr}
+  body{padding-bottom:0}
+  .mobile-cta{display:none}
+  .to-top{bottom:1.5rem}
+}
+@media (min-width:960px){
+  .nav-toggle{display:none}
+  .header-inner{flex-wrap:nowrap}
+  .main-nav{display:flex !important;width:auto;align-items:center;gap:1rem}
+  .main-nav>ul{display:flex;gap:1.2rem;align-items:center}
+  .main-nav>ul>li{border:0}
+  .main-nav a,.nav-sub-toggle{padding:.4rem 0}
+  .nav-cta{margin:0;white-space:nowrap}
+  .has-sub{position:relative}
+  .subnav{position:absolute;top:100%;left:-1rem;min-width:17rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:.5rem 1rem;display:none}
+  .has-sub.open .subnav,.has-sub:hover .subnav,.has-sub:focus-within .subnav{display:block}
+  .subnav a{padding:.45rem 0}
+  .cards{grid-template-columns:repeat(4,1fr)}
+  .article{padding-top:1.5rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
